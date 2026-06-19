@@ -1,56 +1,113 @@
-# Welcome to your Expo app 👋
+# Tech-Hiem — React Native (Expo) Migration
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A faithful **React Native (Expo Router + TypeScript)** migration of the Kotlin/Jetpack
+Compose **ECommerce ("Tech-Hiem")** Android app located in the sibling `ECommerce/`
+folder. The original Kotlin project is **untouched**; all code here is new.
 
-## Get started
+## Tech Stack
 
-1. Install dependencies
+| Concern | Library |
+| --- | --- |
+| Navigation | **Expo Router** (file-based, typed routes) |
+| Language | **TypeScript** (strict) |
+| Server state / data fetching | **@tanstack/react-query** |
+| HTTP | **Axios** |
+| Forms | **React Hook Form** |
+| Validation / schemas | **Zod** |
+| Client state | **Zustand** (persisted) |
+| Local persistence | **AsyncStorage** |
+| Styling | **NativeWind** (Tailwind) |
+| Animations | **React Native Reanimated** |
+| Vector graphics | **React Native SVG** |
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Getting Started
 
 ```bash
-npm run reset-project
+npm install
+npm start          # then press a / i / w, or scan the QR with Expo Go
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Other scripts: `npm run android`, `npm run ios`, `npm run web`, `npm run typecheck`.
 
-### Other setup steps
+## Architecture
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+The folder structure mirrors the original Kotlin clean-architecture modules
+(`domain`, `data`, `feature/*`, `core/*`):
 
-## Learn more
+```
+app/                         # Expo Router routes (≈ navigation graph + screens)
+  index.tsx                  # Splash (auth gate)          ← feature/splash
+  auth.tsx                   # Sign in                     ← feature/auth
+  (tabs)/                    # 5-tab shell                 ← app/main/MainScreen
+    index.tsx                #   Home                      ← feature/home
+    articles.tsx             #   Articles                  ← feature/article
+    search.tsx               #   Search                    ← feature/search
+    favorites.tsx            #   Favorite                  ← feature/favorites
+    account.tsx              #   Account                   ← feature/account
+  product/[id].tsx           # Product detail              ← feature/products
+  products/[category].tsx    # Catalog / all products      ← feature/products
+  categories.tsx             # Categories                  ← feature/categories
+  cart.tsx                   # Cart                        ← feature/cart
+  checkout.tsx               # Checkout                    ← feature/checkout
+  order-success.tsx          # Order success               ← feature/checkout
+  orders/index.tsx           # Order history               ← feature/orders
+  orders/[id].tsx            # Order details               ← feature/orders
+  account/address-book.tsx   # Address book                ← feature/account
+  account/faq.tsx            # FAQ                         ← feature/account
+  account/help-center.tsx    # Help center                 ← feature/account
+  account/payment-methods.tsx# Payment methods             ← feature/account
+  account/theme.tsx          # Theme & appearance          ← feature/theme
 
-To learn more about developing your project with Expo, look at the following resources:
+src/
+  domain/
+    models/      # Zod schemas + types       ← domain/model/*
+    logic/       # Pure business logic       ← domain/usecase/* (cart, checkout, search…)
+  data/
+    api/         # Axios clients             ← data NetworkModule
+    remote/      # dev.to article API        ← ArticleApiService / RemoteDataSource
+    repositories/# Repositories              ← data/repository/*Impl
+    seed/        # Local product catalog     ← (replaces Firestore products/categories)
+    dummy/       # FAQ / Help / Payments     ← data/dummy/*
+    local/       # AsyncStorage helpers      ← Room / DataStore
+  store/         # Zustand stores            ← ViewModels + Room/DataStore state
+  query/         # React Query client + hooks
+  theme/         # Design system             ← core/ui Color.kt / Theme.kt
+  components/    # Shared UI                  ← core/common components
+  utils/
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Behavior parity notes
 
-## Join the community
+The business logic was ported 1:1 from the Kotlin use cases:
 
-Join our community of developers creating universal apps.
+- **Cart** — merge-on-add by `productId_color`, `computeCartSummary` with the
+  `$4.00` service fee (`OrderPricing.SERVICE_FEE`).
+- **Checkout** — the Konform validation rules are reproduced with Zod (same
+  field rules and error hints); `computeCheckoutTotal`, `buildOrderFromCheckout`.
+- **Search / Catalog / Home / Categories / Address** — filter, sort and selection
+  helpers match the originals.
+- **Catalog queries** — `getNewProducts` (by date), `getDiscountedProducts`,
+  `getBestSellingProducts` (by `numberSale`), `getMostSearchedProducts`
+  (by `numSearch`), `getInStockProducts` — same semantics as the Firestore source.
+- **FAQ / Help Center / Payment Methods** — content copied verbatim from the
+  Kotlin dummy data.
+- **Theme** — Light/Dark/System modes + selectable accent color, persisted (was
+  Jetpack DataStore, now AsyncStorage via Zustand).
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Backend differences (intentional)
+
+The Kotlin app uses **Firebase Auth (Google Sign-In)** and **Firestore** for
+products, categories, orders and favorites. The requested RN stack is REST-based
+(Axios + React Query) and does not include Firebase, and the Firestore backend is
+not reachable from this migration, so:
+
+- **Products & categories** are served from a local seed catalog
+  (`src/data/seed/catalog.ts`) queried with the *same* semantics. Point
+  `productRepository` / `categoryRepository` at an Axios REST endpoint to go live.
+- **Articles** use the **real** `dev.to` API over Axios (as in the original).
+- **Cart & addresses** are local-only — identical to the original (they were
+  Room-only in Kotlin).
+- **Orders & favorites** persist locally via AsyncStorage.
+- **Auth** is a local session (React Hook Form + Zod form, plus a one-tap demo
+  sign-in) instead of Google Sign-In, preserving the splash → auth → main gate
+  and logout flow.

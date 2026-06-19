@@ -1,0 +1,73 @@
+import type { HelpTopic } from "../../domain/models/support";
+export const HELP_TOPICS: HelpTopic[] = [
+    {
+        id: "1",
+        title: "Getting Started",
+        description: "Learn how to create an account and make your first purchase",
+        iconKey: "PERSON_ADD",
+        details: "First-time users can get started by creating an account with their email or social media. Once registered, browse our products, add items to your cart, and proceed to checkout. We accept all major payment methods for your convenience.",
+    },
+    {
+        id: "2",
+        title: "Orders & Shipping",
+        description: "Track your orders and learn about shipping policies",
+        iconKey: "SHIPPING",
+        details: "After placing an order, you can track it in real-time through your account. Standard shipping takes 5-7 business days, while express shipping is available for 2-3 days. Free shipping applies to orders over $50.",
+    },
+    {
+        id: "3",
+        title: "Returns & Refunds",
+        description: "Easy 30-day return policy for all products",
+        iconKey: "REFUND",
+        details: "We offer hassle-free returns within 30 days of purchase. Products must be in original condition with tags attached. Refunds are processed within 5-7 business days after we receive your return.",
+    },
+    {
+        id: "4",
+        title: "Account Management",
+        description: "Manage your profile, addresses, and preferences",
+        iconKey: "ACCOUNT",
+        details: "Update your personal information, manage multiple addresses, save payment methods, and customize your notification preferences. All your data is encrypted and secure.",
+    },
+    {
+        id: "5",
+        title: "Payment & Security",
+        description: "Safe and secure payment processing",
+        iconKey: "SECURITY",
+        details: "We use industry-leading SSL encryption for all transactions. Your credit card information is never stored on our servers. We support various payment methods including credit cards, digital wallets, and bank transfers.",
+    },
+    {
+        id: "6",
+        title: "Products & Categories",
+        description: "Browse and search for products",
+        iconKey: "CART",
+        details: "Use our search and filter options to find exactly what you're looking for. View detailed product descriptions, customer reviews, and real-time stock availability.",
+    },
+    {
+        id: "7",
+        title: "Wishlist & Favorites",
+        description: "Save favorite items for later",
+        iconKey: "FAVORITE",
+        details: "Add products to your wishlist or favorites for quick access later. Get price drop notifications and recommendations based on your favorite items.",
+    },
+    {
+        id: "8",
+        title: "Offers & Promotions",
+        description: "Learn about current deals and discount codes",
+        iconKey: "OFFER",
+        details: "Check our Offers page for seasonal promotions and exclusive deals. Subscribe to our newsletter for special discounts and early access to sales.",
+    },
+    {
+        id: "9",
+        title: "Technical Support",
+        description: "Resolve app or website issues",
+        iconKey: "SUPPORT",
+        details: "If you experience any technical issues, try clearing your cache and updating the app. Our support team is available 24/7 to help through chat, email, or phone.",
+    },
+    {
+        id: "10",
+        title: "Contact Us",
+        description: "Get in touch with our customer support team",
+        iconKey: "CONTACT",
+        details: "Reach us via email at support@ecommerce.com, call our hotline, or use the live chat feature. We respond to inquiries within 2 hours during business hours.",
+    },
+];
